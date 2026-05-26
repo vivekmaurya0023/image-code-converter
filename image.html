@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image ⇄ Code Converter Pro</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+background:linear-gradient(-45deg,#0f172a,#2563eb,#9333ea,#111827);
+background-size:400% 400%;
+animation:bgMove 8s infinite alternate;
+}
+
+@keyframes bgMove{
+0%{background-position:0% 50%;}
+100%{background-position:100% 50%;}
+}
+
+.container{
+width:90%;
+max-width:900px;
+padding:30px;
+border-radius:25px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+box-shadow:0 0 30px rgba(0,0,0,.5);
+color:white;
+text-align:center;
+}
+
+.buttons{
+display:flex;
+justify-content:center;
+gap:15px;
+margin:20px 0;
+flex-wrap:wrap;
+}
+
+button,select{
+
+padding:12px 20px;
+border:none;
+border-radius:30px;
+cursor:pointer;
+font-weight:bold;
+transition:.4s;
+
+}
+
+button:hover{
+
+transform:
+translateY(-4px)
+scale(1.05);
+
+box-shadow:0 0 20px cyan;
+
+}
+
+textarea{
+
+width:100%;
+height:160px;
+padding:15px;
+margin:15px 0;
+border:none;
+outline:none;
+border-radius:15px;
+resize:none;
+
+}
+
+.section{
+display:none;
+}
+
+.show{
+display:block;
+animation:fade .6s;
+}
+
+@keyframes fade{
+
+from{
+opacity:0;
+transform:translateY(20px);
+}
+
+to{
+opacity:1;
+transform:translateY(0);
+}
+
+}
+
+img{
+
+max-width:300px;
+margin-top:20px;
+border-radius:15px;
+
+}
+
+input{
+
+margin:10px;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>
+⚡ Image ⇄ Code Converter Pro
+</h1>
+
+<div class="buttons">
+
+<button onclick="show('imgBox')">
+📷 Image → Code
+</button>
+
+<button onclick="show('codeBox')">
+📝 Code → Image
+</button>
+
+</div>
+
+
+<div id="imgBox" class="section">
+
+<h2>Image → Code</h2>
+
+<input type="file"
+id="imageInput">
+
+<textarea
+id="outputText"
+placeholder="Code yaha aayega">
+</textarea>
+
+<div class="buttons">
+
+<button onclick="copyText()">
+📋 Copy
+</button>
+
+<select id="fileType">
+
+<option value="txt">
+TXT
+</option>
+
+<option value="json">
+JSON
+</option>
+
+<option value="html">
+HTML
+</option>
+
+</select>
+
+<button onclick="downloadText()">
+⬇ Download Text
+</button>
+
+</div>
+
+</div>
+
+
+
+<div id="codeBox" class="section">
+
+<h2>
+Code → Image
+</h2>
+
+<textarea
+id="inputText"
+placeholder="Code yaha paste karo">
+</textarea>
+
+<br>
+
+<input
+type="file"
+id="codeFile"
+accept=".txt,.json,.html">
+
+<div class="buttons">
+
+<button onclick="generateImage()">
+🖼 Generate
+</button>
+
+<button onclick="downloadImage()">
+⬇ Download Image
+</button>
+
+</div>
+
+<img id="resultImage">
+
+</div>
+
+</div>
+
+
+<script>
+
+function show(id){
+
+document
+.querySelectorAll(".section")
+.forEach(
+x=>x.classList.remove("show")
+);
+
+setTimeout(()=>{
+
+document
+.getElementById(id)
+.classList.add("show");
+
+},200);
+
+}
+
+
+
+document
+.getElementById("imageInput")
+.addEventListener(
+"change",
+function(){
+
+let file=this.files[0];
+
+if(!file)return;
+
+let reader=
+new FileReader();
+
+reader.onload=
+function(e){
+
+document
+.getElementById("outputText")
+.value=
+e.target.result;
+
+}
+
+reader.readAsDataURL(file);
+
+});
+
+
+
+document
+.getElementById("codeFile")
+.addEventListener(
+"change",
+function(){
+
+let file=this.files[0];
+
+if(!file)return;
+
+let reader=
+new FileReader();
+
+reader.onload=
+function(e){
+
+let content=
+e.target.result;
+
+try{
+
+if(file.name.endsWith(".json")){
+
+let json=
+JSON.parse(content);
+
+content=
+json.imageCode;
+
+}
+
+if(file.name.endsWith(".html")){
+
+let match=
+content.match(
+/src="(.*?)"/
+);
+
+if(match){
+
+content=
+match[1];
+
+}
+
+}
+
+}catch(e){}
+
+document
+.getElementById("inputText")
+.value=
+content;
+
+generateImage();
+
+}
+
+reader.readAsText(file);
+
+});
+
+
+
+function copyText(){
+
+navigator.clipboard
+.writeText(
+document
+.getElementById("outputText")
+.value
+);
+
+alert("Copied");
+
+}
+
+
+
+function downloadText(){
+
+let data=
+document
+.getElementById("outputText")
+.value;
+
+if(!data){
+
+alert("Code nahi hai");
+
+return;
+
+}
+
+let type=
+document
+.getElementById("fileType")
+.value;
+
+let content=
+data;
+
+
+if(type==="json"){
+
+content=
+JSON.stringify(
+{
+imageCode:data
+},
+null,
+2
+);
+
+}
+
+
+if(type==="html"){
+
+content=
+`<img src="${data}">`;
+
+}
+
+
+let blob=
+new Blob(
+[content],
+{
+type:"text/plain"
+}
+);
+
+let url=
+URL.createObjectURL(
+blob
+);
+
+let a=
+document
+.createElement("a");
+
+a.href=url;
+
+a.download=
+"code."+type;
+
+a.click();
+
+URL.revokeObjectURL(
+url
+);
+
+}
+
+
+
+function generateImage(){
+
+let code=
+document
+.getElementById("inputText")
+.value;
+
+if(!code){
+
+alert(
+"Code nahi hai"
+);
+
+return;
+
+}
+
+document
+.getElementById("resultImage")
+.src=
+code;
+
+}
+
+
+
+function downloadImage(){
+
+let img=
+document
+.getElementById("resultImage");
+
+if(!img.src){
+
+alert(
+"Pehle image generate karo"
+);
+
+return;
+
+}
+
+fetch(img.src)
+
+.then(
+r=>r.blob()
+)
+
+.then(
+blob=>{
+
+let url=
+URL.createObjectURL(
+blob
+);
+
+let a=
+document
+.createElement("a");
+
+a.href=url;
+
+a.download=
+"image.png";
+
+a.click();
+
+URL.revokeObjectURL(
+url
+);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
